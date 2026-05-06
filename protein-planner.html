@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protein Planner: โปรตีนครบ จบเรื่องหิว</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes ticker {
+            0% {
+                transform: translateX(100%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+        
+        .ticker {
+            animation: ticker 30s linear infinite;
+        }
+        
+        .ticker-wrapper {
+            overflow: hidden;
+            background: linear-gradient(90deg, #e0f2fe, #cffafe);
+            border-bottom: 2px solid #06b6d4;
+        }
+        
+        .bmi-scale {
+            display: flex;
+            height: 30px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .scale-segment {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .scale-underweight {
+            background: linear-gradient(135deg, #93c5fd, #60a5fa);
+        }
+        
+        .scale-normal {
+            background: linear-gradient(135deg, #86efac, #22c55e);
+        }
+        
+        .scale-overweight {
+            background: linear-gradient(135deg, #fcd34d, #fbbf24);
+        }
+        
+        .scale-obesity1 {
+            background: linear-gradient(135deg, #fdba74, #f97316);
+        }
+        
+        .scale-obesity2 {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+        }
+        
+        .scale-severe {
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+        }
+        
+        .bmi-indicator {
+            position: relative;
+            height: 4px;
+            background: white;
+            width: 2px;
+            margin-top: 8px;
+        }
+        
+        input[type="number"],
+        select {
+            border-radius: 6px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #06b6d4;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+        
+        .protein-result {
+            animation: slideInUp 0.5s ease;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .egg-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        .egg-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 2px solid #cbd5e1;
+            background: white;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            color: #64748b;
+        }
+        
+        .egg-button:hover {
+            border-color: #06b6d4;
+            background: #f0f9ff;
+            color: #06b6d4;
+        }
+        
+        .egg-button:active {
+            transform: scale(0.95);
+        }
+        
+        .egg-count {
+            min-width: 40px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50 min-h-screen">
+    <!-- Ticker -->
+    <div class="ticker-wrapper">
+        <div class="ticker py-2">
+            <span class="inline-block px-8 text-sm font-medium text-cyan-700 whitespace-nowrap">
+                💪 ยินดีต้อนรับสู่ Protein Planner • อยากให้สุขภาพดี ต้องทานโปรตีนให้สม่ำเสมอ • 🥚 ไข่ เนื้อ ปลา นม เป็นแหล่งโปรตีนที่ดี 💪 ยินดีต้อนรับสู่ Protein Planner • อยากให้สุขภาพดี ต้องทานโปรตีนให้สม่ำเสมอ • 🥚 ไข่ เนื้อ ปลา นม เป็นแหล่งโปรตีนที่ดี
+            </span>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-cyan-900 mb-2">Protein Planner</h1>
+            <p class="text-xl text-cyan-700 font-semibold">โปรตีนครบ จบเรื่องหิว</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
+            <!-- Input Section -->
+            <div class="space-y-6 mb-8">
+                <!-- Gender -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">เพศ</label>
+                    <select id="gender" class="w-full px-4 py-2 text-gray-700 bg-white">
+                        <option value="">เลือกเพศ</option>
+                        <option value="male">ชาย</option>
+                        <option value="female">หญิง</option>
+                    </select>
+                </div>
+
+                <!-- Weight -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">น้ำหนัก (kg)</label>
+                    <input type="number" id="weight" placeholder="เช่น 70" min="0" class="w-full px-4 py-2 text-gray-700">
+                </div>
+
+                <!-- Height -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">ส่วนสูง (cm)</label>
+                    <input type="number" id="height" placeholder="เช่น 175" min="0" class="w-full px-4 py-2 text-gray-700">
+                </div>
+
+                <!-- Meals per day -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">จำนวนมื้ออาหารต่อวัน</label>
+                    <input type="number" id="meals" placeholder="เช่น 3" min="1" value="3" class="w-full px-4 py-2 text-gray-700">
+                </div>
+
+                <!-- Personal Message -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">อยากบอกอะไรกับตัวเองในตอนนี้</label>
+                    <textarea id="message" placeholder="พิมพ์ข้อความสั้น ๆ..." class="w-full px-4 py-2 text-gray-700 border-2 border-gray-300 rounded-lg focus:border-cyan-500 focus:outline-none resize-none" rows="3"></textarea>
+                    <button onclick="saveMessage()" class="mt-2 bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition">บันทึกข้อความ</button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsContainer" class="space-y-6">
+                <!-- BMI Card -->
+                <div id="bmiCard" class="hidden bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-6 border-l-4 border-cyan-500">
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">ผลการคำนวณ BMI</h2>
+                    
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-600 text-sm">ค่า BMI ของคุณ</p>
+                            <p class="text-4xl font-bold text-cyan-600" id="bmiValue">-</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-600 text-sm">สภาวะ</p>
+                            <p class="text-xl font-bold" id="bmiStatus">-</p>
+                        </div>
+                    </div>
+
+                    <!-- BMI Scale -->
+                    <div class="bmi-scale">
+                        <div class="scale-segment scale-underweight">ผอม</div>
+                        <div class="scale-segment scale-normal">ปกติ</div>
+                        <div class="scale-segment scale-overweight">เกิน</div>
+                        <div class="scale-segment scale-obesity1">อ้วน1</div>
+                        <div class="scale-segment scale-obesity2">อ้วน2</div>
+                        <div class="scale-segment scale-severe">รุนแรง</div>
+                    </div>
+                </div>
+
+                <!-- Protein Calculation Card -->
+                <div id="proteinCard" class="hidden bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-6 border-l-4 border-green-500">
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">🥚 โปรตีนต่อมื้อ</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-lg">
+                            <p class="text-gray-600 text-sm">โปรตีนทั้งวัน</p>
+                            <p class="text-2xl font-bold text-green-600" id="totalProtein">-</p>
+                            <p class="text-xs text-gray-500">กรัม</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg">
+                            <p class="text-gray-600 text-sm">โปรตีนต่อมื้อ</p>
+                            <p class="text-2xl font-bold text-green-600" id="proteinPerMeal">-</p>
+                            <p class="text-xs text-gray-500">กรัม</p>
+                        </div>
+                    </div>
+
+                    <!-- Egg Control -->
+                    <div class="bg-white p-4 rounded-lg">
+                        <p class="text-gray-700 font-semibold mb-4 text-center">จำนวนไข่</p>
+                        <div class="egg-control">
+                            <button class="egg-button" onclick="decreaseEggs()">−</button>
+                            <div class="egg-count" id="eggCount">2</div>
+                            <button class="egg-button" onclick="increaseEggs()">+</button>
+                        </div>
+                        <p class="text-center text-sm text-gray-600 mt-3">
+                            <span id="eggProtein">12</span>g โปรตีนจากไข่
+                        </p>
+                    </div>
+
+                    <!-- Meat Portion -->
+                    <div class="mt-4 bg-white p-4 rounded-lg">
+                        <p class="text-gray-700 font-semibold mb-2">เนื้อสัตว์ที่เหลือ</p>
+                        <div id="meatPortionContainer" class="hidden">
+                            <p class="text-gray-600 text-sm mb-2">ปริมาณเนื้อโปรตีน (ต่อมื้อ)</p>
+                            <p class="text-3xl font-bold text-orange-600" id="meatPortion">-</p>
+                            <p class="text-xs text-gray-500">กรัม</p>
+                        </div>
+                        <div id="eggSufficientMessage" class="hidden text-center text-green-600 font-semibold py-4">
+                            ✅ โปรตีนจากไข่เพียงพอแล้ว
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Messages Section -->
+        <div id="messagesSection" class="hidden bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-800 mb-4">💭 ข้อความที่บันทึกไว้</h2>
+            <div id="messagesList" class="space-y-2 max-h-48 overflow-y-auto">
+                <!-- Messages will be displayed here -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center py-6 text-gray-600">
+            <p class="font-semibold">Dr. Chayuth</p>
+            <p class="text-sm text-gray-500">Protein Planner © 2026</p>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_EGGS = 2;
+        const MIN_EGGS = 0;
+        const MAX_EGGS = 6;
+        const PROTEIN_PER_EGG = 6;
+        const PROTEIN_PER_KG = 1.5;
+        const PROTEIN_PER_GRAM_MEAT = 22;
+
+        let currentEggs = DEFAULT_EGGS;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMessages();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('gender').addEventListener('change', calculate);
+            document.getElementById('weight').addEventListener('input', calculate);
+            document.getElementById('height').addEventListener('input', calculate);
+            document.getElementById('meals').addEventListener('input', calculate);
+        }
+
+        function calculate() {
+            const gender = document.getElementById('gender').value;
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const meals = parseFloat(document.getElementById('meals').value);
+
+            // Validation
+            if (!gender || !weight || !height || !meals || weight <= 0 || height <= 0 || meals <= 0) {
+                document.getElementById('bmiCard').classList.add('hidden');
+                document.getElementById('proteinCard').classList.add('hidden');
+                return;
+            }
+
+            // Calculate BMI
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+
+            // Determine BMI status and classification
+            let bmiStatus, bmiColor, useIBW;
+            if (bmi < 18.5) {
+                bmiStatus = 'ผอม';
+                bmiColor = 'blue';
+                useIBW = false;
+            } else if (bmi < 23) {
+                bmiStatus = 'ปกติ';
+                bmiColor = 'green';
+                useIBW = false;
+            } else if (bmi < 25) {
+                bmiStatus = 'น้ำหนักเกิน';
+                bmiColor = 'yellow';
+                useIBW = false;
+            } else if (bmi < 30) {
+                bmiStatus = 'อ้วนระดับ 1';
+                bmiColor = 'orange';
+                useIBW = false;
+            } else if (bmi < 35) {
+                bmiStatus = 'อ้วนระดับ 2';
+                bmiColor = 'red';
+                useIBW = true;
+            } else {
+                bmiStatus = 'อ้วนระดับรุนแรง';
+                bmiColor = 'dark-red';
+                useIBW = true;
+            }
+
+            // Calculate weight to use for protein calculation
+            let weightForProtein = weight;
+            if (useIBW) {
+                if (gender === 'male') {
+                    weightForProtein = height - 100;
+                } else {
+                    weightForProtein = height - 105;
+                }
+            }
+
+            // Calculate protein
+            const totalProtein = Math.max(0, PROTEIN_PER_KG * weightForProtein);
+            const proteinPerMeal = meals > 0 ? totalProtein / meals : 0;
+
+            // Update BMI Card
+            const bmiCard = document.getElementById('bmiCard');
+            const bmiStatusElement = document.getElementById('bmiStatus');
+            bmiCard.classList.remove('hidden');
+            document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+            bmiStatusElement.textContent = bmiStatus;
+            
+            // Update BMI status color
+            if (bmiColor === 'green') {
+                bmiStatusElement.className = 'text-xl font-bold text-green-600';
+            } else if (bmiColor === 'yellow') {
+                bmiStatusElement.className = 'text-xl font-bold text-yellow-600';
+            } else if (bmiColor === 'orange') {
+                bmiStatusElement.className = 'text-xl font-bold text-orange-600';
+            } else if (bmiColor === 'red') {
+                bmiStatusElement.className = 'text-xl font-bold text-red-600';
+            } else if (bmiColor === 'dark-red') {
+                bmiStatusElement.className = 'text-xl font-bold text-red-900';
+            } else {
+                bmiStatusElement.className = 'text-xl font-bold text-blue-600';
+            }
+
+            // Update Protein Card
+            const proteinCard = document.getElementById('proteinCard');
+            proteinCard.classList.remove('hidden');
+            document.getElementById('totalProtein').textContent = totalProtein.toFixed(1);
+            document.getElementById('proteinPerMeal').textContent = proteinPerMeal.toFixed(1);
+
+            updateMeatPortion(proteinPerMeal);
+        }
+
+        function increaseEggs() {
+            if (currentEggs < MAX_EGGS) {
+                currentEggs++;
+                updateEggDisplay();
+            }
+        }
+
+        function decreaseEggs() {
+            if (currentEggs > MIN_EGGS) {
+                currentEggs--;
+                updateEggDisplay();
+            }
+        }
+
+        function updateEggDisplay() {
+            document.getElementById('eggCount').textContent = currentEggs;
+            const eggProteinAmount = currentEggs * PROTEIN_PER_EGG;
+            document.getElementById('eggProtein').textContent = eggProteinAmount;
+
+            const meals = parseFloat(document.getElementById('meals').value);
+            const proteinPerMeal = document.getElementById('proteinPerMeal').textContent;
+            
+            if (proteinPerMeal) {
+                const proteinValue = parseFloat(proteinPerMeal);
+                updateMeatPortion(proteinValue);
+            }
+        }
+
+        function updateMeatPortion(proteinPerMeal) {
+            const eggProteinAmount = currentEggs * PROTEIN_PER_EGG;
+            const remainingProtein = proteinPerMeal - eggProteinAmount;
+
+            const meatPortionContainer = document.getElementById('meatPortionContainer');
+            const eggSufficientMessage = document.getElementById('eggSufficientMessage');
+
+            if (remainingProtein <= 0) {
+                meatPortionContainer.classList.add('hidden');
+                eggSufficientMessage.classList.remove('hidden');
+            } else {
+                meatPortionContainer.classList.remove('hidden');
+                eggSufficientMessage.classList.add('hidden');
+                const meatPortion = remainingProtein / PROTEIN_PER_GRAM_MEAT;
+                document.getElementById('meatPortion').textContent = meatPortion.toFixed(1);
+            }
+        }
+
+        function saveMessage() {
+            const messageText = document.getElementById('message').value.trim();
+            if (!messageText) {
+                alert('กรุณาพิมพ์ข้อความ');
+                return;
+            }
+
+            let messages = JSON.parse(localStorage.getItem('proteinPlannerMessages')) || [];
+            const timestamp = new Date().toLocaleString('th-TH');
+            messages.unshift({ text: messageText, time: timestamp });
+
+            // Keep only last 20 messages
+            if (messages.length > 20) {
+                messages = messages.slice(0, 20);
+            }
+
+            localStorage.setItem('proteinPlannerMessages', JSON.stringify(messages));
+            document.getElementById('message').value = '';
+            loadMessages();
+        }
+
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('proteinPlannerMessages')) || [];
+            const messagesList = document.getElementById('messagesList');
+            const messagesSection = document.getElementById('messagesSection');
+
+            if (messages.length === 0) {
+                messagesSection.classList.add('hidden');
+                return;
+            }
+
+            messagesSection.classList.remove('hidden');
+            messagesList.innerHTML = messages.map(msg => `
+                <div class="bg-gray-50 p-3 rounded-lg border-l-4 border-blue-400">
+                    <p class="text-gray-800 text-sm">"${msg.text}"</p>
+                    <p class="text-gray-500 text-xs mt-1">${msg.time}</p>
+                </div>
+            `).join('');
+        }
+
+        function deleteMessage(index) {
+            let messages = JSON.parse(localStorage.getItem('proteinPlannerMessages')) || [];
+            messages.splice(index, 1);
+            localStorage.setItem('proteinPlannerMessages', JSON.stringify(messages));
+            loadMessages();
+        }
+    </script>
+</body>
+</html>
